@@ -169,9 +169,13 @@ class _FixturesScreenState extends ConsumerState<FixturesScreen> {
   /// Reads a fixture file the user brought along: this app's own JSON, a
   /// QLC+ `.qxf`, or a CSV channel chart.
   Future<void> _importFixtures() async {
+    // Android only lets the picker filter by MIME type, and `.qxf` has none,
+    // so a custom filter greys QLC+ files out. Show everything there and let
+    // [importFixtures] decide by extension (or content).
+    final mobile = Platform.isAndroid || Platform.isIOS;
     final file = await FilePicker.pickFile(
-      type: FileType.custom,
-      allowedExtensions: ['qxf', 'json', 'csv', 'xml'],
+      type: mobile ? FileType.any : FileType.custom,
+      allowedExtensions: mobile ? null : ['qxf', 'json', 'csv', 'xml'],
     );
     final path = file?.path;
     if (path == null || !mounted) return;

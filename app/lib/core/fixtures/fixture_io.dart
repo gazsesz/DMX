@@ -51,6 +51,11 @@ FixtureImportResult importFixtures(String fileName, String content) {
   }
   if (lower.endsWith('.csv')) return _importCsv(content);
   if (lower.endsWith('.json')) return _importJson(content);
+  // Android pickers sometimes hand back a cached copy without the original
+  // extension (or with a generic one), so fall back to the content itself.
+  final head = content.replaceFirst('\uFEFF', '').trimLeft();
+  if (head.startsWith('<')) return importFixtures('$fileName.qxf', content);
+  if (head.startsWith('{') || head.startsWith('[')) return importFixtures('$fileName.json', content);
   throw FormatException('Unsupported file type: $fileName');
 }
 

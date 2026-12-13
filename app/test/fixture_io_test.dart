@@ -244,6 +244,14 @@ void main() {
       expect(() => importFixtures('thing.gdtf', 'anything'), throwsFormatException);
     });
 
+    test('a file whose extension got lost is read by its content', () {
+      // Android pickers can return a cached copy named without `.qxf`.
+      final qxf = importFixtures('document:1234', '\uFEFF  ${writeQxf(profile)}');
+      expect(qxf.profiles.single.channels.length, profile.channels.length);
+      final json = importFixtures('fixtures.txt', exportFixturesJson([profile]));
+      expect(json.profiles.single.name, profile.name);
+    });
+
     test('an empty or unreadable file reports why', () {
       expect(() => importFixtures('empty.csv', '   '), throwsFormatException);
       expect(() => importFixtures('bad.json', '{oops'), throwsFormatException);
