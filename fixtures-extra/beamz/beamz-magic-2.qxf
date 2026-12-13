@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
+ <Creator>
+  <Name>SmART DMX extra library</Name>
+  <Version>1.0</Version>
+  <Author/>
+ </Creator>
+ <Manufacturer>beamZ</Manufacturer>
+ <Model>Magic II</Model>
+ <Type>Effect</Type>
+ <Channel Name="UV">
+  <Group Byte="0">Colour</Group>
+  <Capability Min="0" Max="9">UV off</Capability>
+  <Capability Min="10" Max="255">UV on</Capability>
+ </Channel>
+ <Channel Name="White">
+  <Group Byte="0">Colour</Group>
+  <Capability Min="0" Max="9">White off</Capability>
+  <Capability Min="10" Max="255">White on</Capability>
+ </Channel>
+ <Channel Name="Magic Colour Macro">
+  <Group Byte="0">Colour</Group>
+  <Capability Min="0" Max="9">No function</Capability>
+  <Capability Min="10" Max="44">Magic Red, Blue, Gold</Capability>
+  <Capability Min="45" Max="79">Magic White, Yellow, Amber</Capability>
+  <Capability Min="80" Max="114">Magic UV, Green, Pink</Capability>
+  <Capability Min="115" Max="149">Magic Red, White, Yellow, Blue, Amber, Gold</Capability>
+  <Capability Min="150" Max="184">Magic Red, Green, Pink, UV, Blue, Gold</Capability>
+  <Capability Min="185" Max="219">Magic UV, White, Amber, Green, Yellow, Pink</Capability>
+  <Capability Min="220" Max="255">Magic all colours on</Capability>
+ </Channel>
+ <Channel Name="Laser Select">
+  <Group Byte="0">Beam</Group>
+  <Capability Min="0" Max="9">No function</Capability>
+  <Capability Min="10" Max="99">Red laser</Capability>
+  <Capability Min="100" Max="199">Green laser</Capability>
+  <Capability Min="200" Max="255">Red and Green laser</Capability>
+ </Channel>
+ <Channel Name="Master Dimmer">
+  <Group Byte="0">Intensity</Group>
+  <Capability Min="0" Max="16">All on (needs ch 1, 2, 3 full on)</Capability>
+  <Capability Min="17" Max="33">Only UV (needs ch 1 full on)</Capability>
+  <Capability Min="34" Max="50">Only magic effect</Capability>
+  <Capability Min="51" Max="67">Red and Green laser</Capability>
+  <Capability Min="68" Max="84">White LED</Capability>
+  <Capability Min="85" Max="101">UV LED and magic effect</Capability>
+  <Capability Min="102" Max="118">White LED with red and green laser</Capability>
+  <Capability Min="119" Max="135">Magic effect with red and green laser</Capability>
+  <Capability Min="136" Max="152">Only white LED</Capability>
+  <Capability Min="153" Max="169">UV LED with red and green laser</Capability>
+  <Capability Min="170" Max="186">UV LED with magic effect</Capability>
+  <Capability Min="187" Max="203">UV LED with magic effect and red/green laser</Capability>
+  <Capability Min="204" Max="220">White LED with magic effect and red/green laser</Capability>
+  <Capability Min="221" Max="255">All effects on</Capability>
+ </Channel>
+ <Channel Name="Strobe">
+  <Group Byte="0">Shutter</Group>
+  <Capability Min="0" Max="9">No strobe</Capability>
+  <Capability Min="10" Max="255">Strobe fast to slow</Capability>
+ </Channel>
+ <Channel Name="Magic Effect Rotation">
+  <Group Byte="0">Beam</Group>
+  <Capability Min="0" Max="9">No function</Capability>
+  <Capability Min="10" Max="255">Rotation fast to slow</Capability>
+ </Channel>
+ <Channel Name="Laser Rotation">
+  <Group Byte="0">Beam</Group>
+  <Capability Min="0" Max="9">No function</Capability>
+  <Capability Min="10" Max="127">Rotates clockwise, pattern changes</Capability>
+  <Capability Min="128" Max="255">Rotates counterclockwise, pattern changes</Capability>
+ </Channel>
+ <Channel Name="Auto Sound Programs">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="50">No function</Capability>
+  <Capability Min="51" Max="250">Auto programs</Capability>
+  <Capability Min="251" Max="255">Sound programs</Capability>
+ </Channel>
+ <Mode Name="9 Channel">
+  <Channel Number="0">UV</Channel>
+  <Channel Number="1">White</Channel>
+  <Channel Number="2">Magic Colour Macro</Channel>
+  <Channel Number="3">Laser Select</Channel>
+  <Channel Number="4">Master Dimmer</Channel>
+  <Channel Number="5">Strobe</Channel>
+  <Channel Number="6">Magic Effect Rotation</Channel>
+  <Channel Number="7">Laser Rotation</Channel>
+  <Channel Number="8">Auto Sound Programs</Channel>
+ </Mode>
+</FixtureDefinition>

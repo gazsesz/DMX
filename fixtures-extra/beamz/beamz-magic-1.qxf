@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
+ <Creator>
+  <Name>SmART DMX extra library</Name>
+  <Version>1.0</Version>
+  <Author/>
+ </Creator>
+ <Manufacturer>beamZ</Manufacturer>
+ <Model>Magic I</Model>
+ <Type>Effect</Type>
+ <Channel Name="UV">
+  <Group Byte="0">Colour</Group>
+  <Capability Min="0" Max="9">UV off</Capability>
+  <Capability Min="10" Max="255">UV on</Capability>
+ </Channel>
+ <Channel Name="White">
+  <Group Byte="0">Colour</Group>
+  <Capability Min="0" Max="9">White off</Capability>
+  <Capability Min="10" Max="255">White on</Capability>
+ </Channel>
+ <Channel Name="Magic Colour Macro">
+  <Group Byte="0">Colour</Group>
+  <Capability Min="0" Max="9">No function</Capability>
+  <Capability Min="10" Max="44">Magic Red, Blue, CTO</Capability>
+  <Capability Min="45" Max="79">Magic Red, White, CTO</Capability>
+  <Capability Min="80" Max="114">Magic Blue, Green, Pink</Capability>
+  <Capability Min="115" Max="149">Magic Red, Blue, White, CTO</Capability>
+  <Capability Min="150" Max="184">Magic Green, Blue, White, CTO, Pink</Capability>
+  <Capability Min="185" Max="219">Magic Red, Green, Blue, CTO, Pink</Capability>
+  <Capability Min="220" Max="255">Magic all colours on</Capability>
+ </Channel>
+ <Channel Name="Master Dimmer">
+  <Group Byte="0">Intensity</Group>
+  <Capability Min="0" Max="36">All on (needs ch 1, 2, 3 full on)</Capability>
+  <Capability Min="37" Max="73">Only UV (needs ch 1 full on)</Capability>
+  <Capability Min="74" Max="110">Only White (needs ch 2 full on)</Capability>
+  <Capability Min="111" Max="147">Only magic effect (needs ch 3 full on)</Capability>
+  <Capability Min="148" Max="184">UV and White (needs ch 1, 2 full on)</Capability>
+  <Capability Min="185" Max="221">UV and magic effect (needs ch 1, 3 full on)</Capability>
+  <Capability Min="222" Max="255">White and magic effect (needs ch 2, 3 full on)</Capability>
+ </Channel>
+ <Channel Name="Strobe">
+  <Group Byte="0">Shutter</Group>
+  <Capability Min="0" Max="9">No strobe</Capability>
+  <Capability Min="10" Max="255">Strobe fast to slow</Capability>
+ </Channel>
+ <Channel Name="Magic Effect Rotation">
+  <Group Byte="0">Beam</Group>
+  <Capability Min="0" Max="9">No function</Capability>
+  <Capability Min="10" Max="255">Rotation fast to slow</Capability>
+ </Channel>
+ <Channel Name="Auto Sound Programs">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="50">No function</Capability>
+  <Capability Min="51" Max="200">Auto programs</Capability>
+  <Capability Min="201" Max="255">Sound programs</Capability>
+ </Channel>
+ <Mode Name="7 Channel">
+  <Channel Number="0">UV</Channel>
+  <Channel Number="1">White</Channel>
+  <Channel Number="2">Magic Colour Macro</Channel>
+  <Channel Number="3">Master Dimmer</Channel>
+  <Channel Number="4">Strobe</Channel>
+  <Channel Number="5">Magic Effect Rotation</Channel>
+  <Channel Number="6">Auto Sound Programs</Channel>
+ </Mode>
+</FixtureDefinition>
