@@ -39,6 +39,19 @@ class ArtNetService {
   Timer? _keepAliveTimer;
   bool _demoMode = false;
 
+  /// The shortest gap between two frames of one universe. The Live Grid
+  /// renders at 40 fps; sending all of that (plus the keep-alive) swamped
+  /// a Wi-Fi node that takes less, and the surplus queued up on the tablet
+  /// until the rig ran seconds, then minutes, behind — Stop and Blackout
+  /// included. Faster changes are merged: the newest state goes out at the
+  /// next slot.
+  static const minFrameGap = Duration(milliseconds: 40);
+
+  final Stopwatch _clock = Stopwatch()..start();
+  final Map<String, int> _lastSentUs = {};
+  final Map<String, Uint8List> _lastSentData = {};
+  final Map<String, Timer> _pendingSend = {};
+
   /// This sender's E1.31 component identifier. Receivers merge and
   /// prioritise by CID, so it has to be stable for as long as the app runs
   /// — one per service instance, generated once.
@@ -203,6 +216,15 @@ class ArtNetService {
   Future<void> disconnect() async {
     _keepAliveTimer?.cancel();
     _keepAliveTimer = null;
+    // A frame still waiting for its slot (a last Blackout) goes out first.
+    for (final entry in _pendingSend.entries.toList()) {
+      entry.value.cancel();
+      final universe = _knownUniverses[entry.key];
+      if (universe != null) _sendNow(universe, keepAlive: true);
+    }
+    _pendingSend.clear();
+    _lastSentData.clear();
+    _lastSentUs.clear();
     _socket?.close();
     _socket = null;
     _demoMode = false;
@@ -408,16 +430,36 @@ class ArtNetService {
 
   void _refreshAll() {
     for (final universe in _knownUniverses.values) {
-      _send(universe);
+      _send(universe, keepAlive: true);
     }
   }
 
   /// A send throws when the network drops (a Wi-Fi blip: "Network is
   /// unreachable"). That used to escape into the playback loop and end it
   /// mid-show; a lost frame is harmless, the next tick sends the state again.
-  void _send(UniverseConfig universe) {
+  ///
+  /// At most one frame per [minFrameGap] per universe; a frame identical to
+  /// the last one sent is skipped, except as the [keepAlive] refresh.
+  void _send(UniverseConfig universe, {bool keepAlive = false}) {
+    if (_socket == null) return;
+    final id = universe.id;
+    if (_pendingSend.containsKey(id)) return; // the queued slot sends the newest state
+    final last = _lastSentUs[id];
+    final gapUs = minFrameGap.inMicroseconds;
+    final since = last == null ? gapUs : _clock.elapsedMicroseconds - last;
+    if (since < gapUs) {
+      _pendingSend[id] = Timer(Duration(microseconds: gapUs - since), () {
+        _pendingSend.remove(id);
+        _sendNow(universe, keepAlive: keepAlive);
+      });
+      return;
+    }
+    _sendNow(universe, keepAlive: keepAlive);
+  }
+
+  void _sendNow(UniverseConfig universe, {required bool keepAlive}) {
     try {
-      _sendFrame(universe);
+      _sendFrame(universe, keepAlive: keepAlive);
     } on SocketException {
       // dropped frame
     } on OSError {
@@ -425,17 +467,22 @@ class ArtNetService {
     }
   }
 
-  void _sendFrame(UniverseConfig universe) {
+  void _sendFrame(UniverseConfig universe, {bool keepAlive = false}) {
     final socket = _socket;
     if (socket == null) return;
-    final nextSequence = ((_sequences[universe.id] ?? 0) % 255) + 1;
-    _sequences[universe.id] = nextSequence;
-    final buffer = _buffers[universe.id]!;
+    final buffer = _buffers[universe.id];
+    if (buffer == null) return;
     final coloured = _colorOverride?.call(universe, buffer) ?? buffer;
     final overridden = _override?.call(universe, coloured) ?? coloured;
     final dark = darkChannels?.call(universe) ?? const <int>{};
     final dim = dimChannels?.call(universe);
     final data = _withMaster(universe, applyDropout(overridden, dark, dim));
+    final previous = _lastSentData[universe.id];
+    if (!keepAlive && previous != null && _sameFrame(previous, data)) return;
+    _lastSentData[universe.id] = Uint8List.fromList(data);
+    _lastSentUs[universe.id] = _clock.elapsedMicroseconds;
+    final nextSequence = ((_sequences[universe.id] ?? 0) % 255) + 1;
+    _sequences[universe.id] = nextSequence;
     final protocol = _settings.protocol;
 
     if (protocol.sendsArtNet) {
@@ -469,5 +516,13 @@ class ArtNetService {
         sacnPort,
       );
     }
+  }
+
+  static bool _sameFrame(List<int> a, List<int> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 }
