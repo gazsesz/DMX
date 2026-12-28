@@ -582,6 +582,14 @@ class LiveEngine {
         touched.add(universe);
       }
 
+      // A fixture's own automatic / sound mode overrides DMX: a value left
+      // there by a scene would make the lamp ignore the Grid. Held off.
+      for (final f in fixtures) {
+        for (final c in f.profile.channels) {
+          if (c.function == ChannelFunction.autofade) write(f, c.offset, 0);
+        }
+      }
+
       switch (lane.kind) {
         case LiveLaneKind.moves:
           if (clip.moves != null) _renderMoves(lane, clip.moves!, fixtures, r, universes, touched);
@@ -699,6 +707,12 @@ class LiveEngine {
       w(head.panFineOffset, p.panFine);
       w(head.tiltOffset, p.tiltCoarse);
       w(head.tiltFineOffset, p.tiltFine);
+      // The path's speed is set here, frame by frame: the head's own motor
+      // speed has to be at its fastest, or it trails seconds behind (a
+      // scene can leave it slow).
+      for (final c in head.fixture.profile.channels) {
+        if (c.function == ChannelFunction.panTiltSpeed) w(c.offset, fastestSpeedValue(c.capabilities));
+      }
       touched.add(universe);
     }
   }
@@ -733,6 +747,8 @@ class LiveEngine {
         case ChannelFunction.colorWheel:
           if (c.capabilities.isEmpty) break;
           final key = '${f.profile.hashCode}:${c.offset}:$rgb';
+          // Colour fades make a new key every frame: keep the cache small.
+          if (_wheelCache.length > 2048) _wheelCache.clear();
           final value = _wheelCache.putIfAbsent(
             key,
             () => nearestWheelValue(c.capabilities, LiveColor('', '', r, g, b)),
@@ -925,4 +941,17 @@ int strobeValue(List<ChannelCapability> caps, double amount) {
     }
   }
   return (a * 255).round();
+}
+
+/// The value of a Pan/Tilt speed channel that moves the head fastest: 0 on
+/// most heads ("fast to slow"), the top when its ranges say "slow to fast".
+int fastestSpeedValue(List<ChannelCapability> capabilities) {
+  for (final c in capabilities) {
+    final label = c.label.toLowerCase();
+    final slow = label.indexOf('slow');
+    final fast = label.indexOf('fast');
+    if (slow >= 0 && fast > slow) return c.max;
+    if (fast >= 0 && slow > fast) return c.min;
+  }
+  return 0;
 }

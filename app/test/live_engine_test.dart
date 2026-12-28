@@ -379,6 +379,39 @@ void main() {
       expect(later, greaterThan(100)); // round the middle of the pan range
     });
 
+    test('moves run the head motor at full speed and keep its auto mode off', () {
+      const speedHead = FixtureProfile(
+        id: 'sh',
+        name: 'Speed head',
+        category: FixtureCategory.movingHead,
+        panRangeDeg: 540,
+        tiltRangeDeg: 270,
+        channels: [
+          FixtureChannel(offset: 0, function: ChannelFunction.pan),
+          FixtureChannel(offset: 1, function: ChannelFunction.tilt),
+          FixtureChannel(offset: 2, function: ChannelFunction.panTiltSpeed),
+          FixtureChannel(offset: 3, function: ChannelFunction.autofade),
+        ],
+      );
+      final rig2 = LiveRig(fixtures: [_fx('s1', speedHead, 40, 0.5)], universes: const [_universe]);
+      final e = LiveEngine(output: out, grid: () => grid, rig: () => rig2, fallbackBpm: () => 120);
+      out.buffer[42] = 200; // a scene left the motor slow
+      out.buffer[43] = 230; // ...and the lamp in sound mode
+      grid = grid.withClip('moves', 0, const LiveClip(name: 'C', moves: MovementFx(shape: MovementShape.circle, sizePanDeg: 30, sizeTiltDeg: 30)));
+      e.select('moves', 0, mode: LivePadMode.selectThenGo, quantize: LiveQuantize.now);
+      e.go(quantize: LiveQuantize.now);
+      e.tick(0);
+      e.tick(0.03);
+      expect(out.values[liveLayerId('moves')]![42], 0);
+      expect(out.values[liveLayerId('moves')]![43], 0);
+    });
+
+    test('fastest speed reads the ranges', () {
+      expect(fastestSpeedValue(const []), 0);
+      expect(fastestSpeedValue(const [ChannelCapability(min: 0, max: 255, label: 'Speed fast to slow')]), 0);
+      expect(fastestSpeedValue(const [ChannelCapability(min: 10, max: 250, label: 'Slow to fast')]), 250);
+    });
+
     test('freeze holds the clock', () {
       engine.tick(0);
       runTo(engine, 1);
